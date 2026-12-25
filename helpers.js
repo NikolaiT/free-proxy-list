@@ -320,25 +320,6 @@ const writeWorkingProxiesToFiles = (resultsObj = null) => {
   console.log(`[+] Updated lastUpdated.txt (${currentDate}) and ips.txt (${uniqueIPs.length} IPs)`);
 };
 
-// Suppress unhandled socket/TLS reset noise from flaky remote proxies.
-const isBenignSocketErr = (err) => Boolean(err && typeof err === 'object' && (
-  err.code === 'ECONNRESET'
-  || err.code === 'EPIPE'
-  || (err.message && (
-    err.message.includes('Client network socket disconnected before secure TLS connection was established')
-    || err.message.includes('socket hang up')
-    || err.message.includes('read ECONNRESET')
-  ))
-));
-
-process.on('uncaughtException', (err) => {
-  if (!isBenignSocketErr(err)) throw err;
-});
-
-process.on('unhandledRejection', (reason) => {
-  if (!isBenignSocketErr(reason)) throw reason;
-});
-
 module.exports = {
   userAgent,
   TIMEOUT,
